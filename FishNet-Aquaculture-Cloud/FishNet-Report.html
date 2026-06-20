@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FishNet Aquaculture Management Cloud — AWS Case Study</title>
+<style>
+  /* ----- Print-first stylesheet ----- */
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm 16mm;
+    @bottom-center { content: "FishNet Aquaculture Management Cloud  |  Page " counter(page); font-size: 9pt; color: #888; }
+  }
+  :root {
+    --brand: #0d4b6b;
+    --brand-accent: #16a085;
+    --ink: #1a1a1a;
+    --muted: #555;
+    --rule: #d6d6d6;
+    --code-bg: #f4f6f8;
+    --code-border: #e1e6ea;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 10.5pt;
+    background: #fff;
+  }
+  .page { max-width: 880px; margin: 0 auto; padding: 24px 30px; }
+  /* ----- Cover ----- */
+  .cover {
+    height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    background: linear-gradient(135deg, #0d4b6b 0%, #16a085 100%);
+    color: #fff;
+    page-break-after: always;
+  }
+  .cover h1 { font-size: 42pt; margin: 0 0 10pt; letter-spacing: -0.5px; }
+  .cover h2 { font-size: 18pt; font-weight: 300; margin: 0 0 30pt; opacity: 0.92; }
+  .cover .tag { font-size: 11pt; opacity: 0.85; max-width: 600px; line-height: 1.7; padding: 0 30pt; }
+  .cover .meta { margin-top: 40pt; font-size: 10pt; opacity: 0.85; }
+  .cover .meta div { margin: 4pt 0; }
+  .cover .logo {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center;
+    font-size: 50pt; margin-bottom: 20pt;
+  }
+
+  /* ----- Section headings ----- */
+  h1, h2, h3, h4 { color: var(--brand); margin-top: 1.6em; margin-bottom: 0.5em; line-height: 1.25; }
+  h1 { font-size: 22pt; border-bottom: 3px solid var(--brand-accent); padding-bottom: 6pt; page-break-before: always; }
+  h1:first-of-type, .cover ~ * h1:first-of-type { page-break-before: auto; }
+  h2 { font-size: 16pt; }
+  h3 { font-size: 13pt; color: #1f5a78; }
+  h4 { font-size: 11.5pt; color: var(--muted); }
+
+  p, ul, ol { margin: 0.5em 0 0.8em; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 3px 0; }
+
+  /* ----- Code ----- */
+  code {
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9.5pt;
+    color: #b8336a;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-left: 3px solid var(--brand-accent);
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; padding: 0; color: var(--ink); }
+
+  /* ----- Tables ----- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid var(--rule);
+    padding: 6px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f0f5f7; color: var(--brand); font-weight: 600; }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  /* ----- Callouts ----- */
+  blockquote {
+    border-left: 3px solid var(--brand-accent);
+    background: #f3faf7;
+    padding: 8px 14px;
+    margin: 10px 0;
+    color: #2a4a3a;
+    font-size: 10pt;
+  }
+
+  /* ----- TOC ----- */
+  .toc { background: #f7f9fb; padding: 20px 30px; border-radius: 6px; }
+  .toc h2 { margin-top: 0; }
+  .toc ol { padding-left: 22px; }
+  .toc a { color: var(--brand); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
+
+  /* ----- ASCII art ----- */
+  pre.ascii {
+    font-size: 7pt;
+    line-height: 1.15;
+    background: #fafbfc;
+    border-left: 3px solid var(--brand);
+  }
+
+  /* ----- Section divider ----- */
+  section { page-break-before: always; }
+  section:first-of-type { page-break-before: auto; }
+
+  /* ----- KPI cards ----- */
+  .kpi-row { display: flex; gap: 12px; margin: 14px 0; flex-wrap: wrap; }
+  .kpi {
+    flex: 1 1 180px;
+    background: #f0f7f5;
+    border-left: 3px solid var(--brand-accent);
+    padding: 10px 12px;
+    border-radius: 4px;
+  }
+  .kpi .label { font-size: 8.5pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .value { font-size: 16pt; color: var(--brand); font-weight: 600; margin-top: 3px; }
+
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 8.5pt; font-weight: 600; }
+  .b-green { background: #d4edda; color: #155724; }
+  .b-amber { background: #fff3cd; color: #856404; }
+  .b-red { background: #f8d7da; color: #721c24; }
+
+  @media screen {
+    body { background: #e9ecef; padding: 20px 0; }
+    .page, .cover { background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.08); margin: 20px auto; }
+    .cover { height: auto; padding: 80px 40px; max-width: 880px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== COVER =================== -->
+<div class="cover">
+  <div class="logo">🐟</div>
+  <h1>FishNet</h1>
+  <h2>Aquaculture Management Cloud</h2>
+  <div class="tag">
+    A centralized, multi-region, IoT-enabled AWS cloud platform unifying enterprise aquaculture &amp; marine farming operations — real-time water quality monitoring, role-based access, multi-region disaster recovery, and cost-optimised scalability.
+  </div>
+  <div class="meta">
+    <div><b>Industry:</b> Aquaculture &amp; Marine Farming</div>
+    <div><b>Cloud Provider:</b> Amazon Web Services (AWS)</div>
+    <div><b>Submitted:</b> Semester 4 · Session 2</div>
+    <div><b>Date:</b> June 2026</div>
+  </div>
+</div>
+
+<!-- =================== TOC =================== -->
+<div class="page">
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#exec">Executive Summary</a></li>
+    <li><a href="#problem">Problem Statement</a></li>
+    <li><a href="#solution">Proposed Solution Overview</a></li>
+    <li><a href="#architecture">Cloud Architecture</a></li>
+    <li><a href="#diagram">Architecture Diagram</a></li>
+    <li><a href="#linux">Linux Administration</a></li>
+    <li><a href="#vm">Cloud VM Deployment</a></li>
+    <li><a href="#db">Cloud Databases</a></li>
+    <li><a href="#docker">Docker &amp; Containerization</a></li>
+    <li><a href="#network">Cloud Networking</a></li>
+    <li><a href="#monitor">Monitoring &amp; Resource Management</a></li>
+    <li><a href="#automation">Automation &amp; Shell Scripts</a></li>
+    <li><a href="#product">Product Building &amp; Capabilities</a></li>
+    <li><a href="#pricing">Pricing Strategy &amp; TCO</a></li>
+    <li><a href="#roadmap">12-Week Implementation Roadmap</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ol>
+</div>
+
+<!-- =================== 1. EXEC =================== -->
+<section id="exec">
+<h1>1. Executive Summary</h1>
+
+<p>FishNet operates fish farms across multiple coastal regions but currently relies on spreadsheets, isolated apps, and manual reporting. This case study proposes a fully managed <b>AWS-based platform</b> that unifies operations, ingests real-time pond sensor data, supports role-based access for staff, and provides multi-region disaster recovery.</p>
+
+<h3>Why aquaculture is different from a typical SaaS workload</h3>
+<ul>
+  <li><b>Water quality is life-critical</b> — dissolved oxygen below 3&nbsp;mg/L can kill an entire pond within hours. Real-time IoT ingestion and alerting are mandatory, not optional.</li>
+  <li><b>Highly regulated</b> — food traceability (batch → harvest → buyer) is a compliance requirement, so immutable audit logs and long-term archival matter.</li>
+  <li><b>Coastal connectivity is unreliable</b> — the edge tier must buffer locally and sync when connectivity returns.</li>
+</ul>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="label">Availability Target</div><div class="value">99.95%</div></div>
+  <div class="kpi"><div class="label">Sensor → Alert</div><div class="value">&lt; 30 s</div></div>
+  <div class="kpi"><div class="label">RPO</div><div class="value">5 min</div></div>
+  <div class="kpi"><div class="label">RTO</div><div class="value">30 min</div></div>
+  <div class="kpi"><div class="label">Pilot Cost</div><div class="value">$3.1k/mo</div></div>
+  <div class="kpi"><div class="label">3-yr TCO vs On-prem</div><div class="value">−53%</div></div>
+</div>
+</section>
+
+<!-- =================== 2. PROBLEM =================== -->
+<section id="problem">
+<h1>2. Problem Statement</h1>
+
+<p>FishNet Aquaculture Management Cloud is experiencing rapid growth across multiple operational regions. Existing operations rely on disconnected systems, spreadsheets, manual workflows, and isolated reporting environments.</p>
+
+<p>The organization requires a centralized cloud platform capable of supporting operational management, analytics, reporting, secure access control, monitoring, and future expansion requirements.</p>
+
+<h3>The platform must provide</h3>
+<ul>
+  <li>Scalability</li>
+  <li>High Availability</li>
+  <li>Centralized Visibility</li>
+  <li>Operational Efficiency</li>
+  <li>Disaster Recovery Readiness</li>
+  <li>Secure Access to business-critical information across all Aquaculture &amp; Marine Farming operations</li>
+</ul>
+
+<blockquote>
+Develop a comprehensive cloud platform capable of supporting enterprise-scale operations while aligning with modern cloud deployment practices, security standards, and performance benchmarks specific to the Aquaculture &amp; Marine Farming domain.
+</blockquote>
+</section>
+
+<!-- =================== 3. SOLUTION =================== -->
+<section id="solution">
+<h1>3. Proposed Solution Overview</h1>
+
+<p>The platform splits into <b>four logical layers</b>:</p>
+<ol>
+  <li><b>Edge / IoT ingestion</b> — sensors at ponds (DO, pH, temp, salinity, ammonia) → AWS IoT Core → Timestream</li>
+  <li><b>Operational core</b> — EC2 ASG + RDS Multi-AZ (farms, batches, feed, harvest, compliance)</li>
+  <li><b>Analytics + Reporting</b> — S3 data lake + Athena + QuickSight</li>
+  <li><b>DR + Multi-region</b> — primary <code>ap-south-1</code> (Mumbai), DR <code>ap-southeast-1</code> (Singapore), Route&nbsp;53 failover</li>
+</ol>
+
+<h3>Service Mapping</h3>
+<table>
+  <tr><th>Layer</th><th>AWS Services</th><th>Purpose</th></tr>
+  <tr><td>Edge / IoT</td><td>AWS IoT Core, IoT Greengrass, Kinesis Data Streams</td><td>Pond sensor ingestion</td></tr>
+  <tr><td>Compute</td><td>EC2 Auto Scaling, ECS Fargate, Lambda</td><td>Web app, microservices, event-driven alerts</td></tr>
+  <tr><td>Storage</td><td>S3, EBS, EFS, Glacier</td><td>Tiered storage by access pattern</td></tr>
+  <tr><td>Database</td><td>RDS MySQL Multi-AZ, Amazon Timestream, DynamoDB, ElastiCache</td><td>Operational, time-series, real-time, cache</td></tr>
+  <tr><td>Networking</td><td>VPC, Subnets, ALB, NAT GW, Route 53, CloudFront</td><td>Secure, scalable network fabric</td></tr>
+  <tr><td>Security</td><td>IAM, Cognito, KMS, Secrets Manager, WAF, GuardDuty</td><td>Identity, encryption, threat detection</td></tr>
+  <tr><td>Analytics</td><td>Athena, Glue, QuickSight, EMR</td><td>Reporting, BI, executive dashboards</td></tr>
+  <tr><td>Monitoring</td><td>CloudWatch, CloudTrail, AWS Config, SNS</td><td>Metrics, logs, audit, alerting</td></tr>
+  <tr><td>DR</td><td>Cross-region replication, Route 53 failover</td><td>RPO 5 min / RTO 30 min</td></tr>
+  <tr><td>DevOps</td><td>CodePipeline, CodeBuild, CodeDeploy, Terraform</td><td>IaC, CI/CD</td></tr>
+</table>
+</section>
+
+<!-- =================== 4. ARCHITECTURE =================== -->
+<section id="architecture">
+<h1>4. Cloud Architecture</h1>
+
+<h3>4.1 Design Principles</h3>
+<ol>
+  <li><b>Multi-AZ by default</b> — every stateful tier spans ≥ 2 Availability Zones.</li>
+  <li><b>Multi-region for DR</b> — primary <code>ap-south-1</code>, warm-standby <code>ap-southeast-1</code>.</li>
+  <li><b>Stateless app tier</b> — state lives in RDS, ElastiCache, or DynamoDB.</li>
+  <li><b>Defense in depth</b> — WAF → SG/NACL → IAM/Cognito → KMS.</li>
+  <li><b>Pay-as-you-grow</b> — Auto Scaling, Fargate, S3 lifecycle.</li>
+  <li><b>IoT-first</b> — sensor ingestion is the heartbeat; designed for 10× growth from day one.</li>
+</ol>
+
+<h3>4.2 Compute Tier</h3>
+<table>
+  <tr><th>Component</th><th>Spec</th><th>HA / Scale</th></tr>
+  <tr><td>EC2 Web (Apache/Nginx)</td><td>t3.medium → m5.large, AL2023 hardened</td><td>ASG min 2 / max 10 across 3 AZs</td></tr>
+  <tr><td>ECS Fargate microservices</td><td>0.5 vCPU / 1 GB per task</td><td>Service Auto Scaling on CPU + RPS</td></tr>
+  <tr><td>Lambda (event-driven)</td><td>Python 3.12, 512 MB, 15 s</td><td>Reserved concurrency on critical paths</td></tr>
+</table>
+
+<h3>4.3 Storage Strategy</h3>
+<table>
+  <tr><th>Data Type</th><th>Service</th><th>Lifecycle</th></tr>
+  <tr><td>Web static assets</td><td>S3 + CloudFront</td><td>Standard → IA after 30 d</td></tr>
+  <tr><td>Pond photos / drone footage</td><td>S3</td><td>Standard → IA 30 d → Glacier 90 d</td></tr>
+  <tr><td>Operational DB</td><td>RDS EBS gp3</td><td>Daily snapshot, retain 35 d</td></tr>
+  <tr><td>Sensor time-series</td><td>Timestream</td><td>Memory 24 h → Magnetic 12 mo</td></tr>
+  <tr><td>App logs</td><td>CloudWatch → S3</td><td>30 d in CW, 1 y in S3</td></tr>
+  <tr><td>Compliance archive</td><td>S3 Glacier Deep Archive</td><td>7-year retention</td></tr>
+</table>
+
+<h3>4.4 Database Tier</h3>
+<ul>
+  <li><b>RDS MySQL 8.0</b> — Multi-AZ, <code>db.r6g.large</code>, gp3 200 GB autoscaling, 2 read replicas + 1 cross-region DR replica.</li>
+  <li><b>Amazon Timestream</b> — 50 ponds × 6 sensors × 1 reading/min ≈ 432k writes/day per region. ~95% compression vs raw RDS rows.</li>
+  <li><b>DynamoDB</b> — sessions, live-dashboard-cache, device-registry, audit-events. Global tables for cross-region read.</li>
+  <li><b>ElastiCache Redis</b> — KPI cache, rate-limiting, JWT denylist.</li>
+</ul>
+
+<h3>4.5 High Availability &amp; Disaster Recovery</h3>
+<table>
+  <tr><th>Component</th><th>HA Mechanism</th><th>Scale Mechanism</th></tr>
+  <tr><td>ALB</td><td>Multi-AZ by default</td><td>Auto</td></tr>
+  <tr><td>EC2 Web</td><td>ASG across 3 AZs</td><td>Target tracking + scheduled (harvest)</td></tr>
+  <tr><td>RDS</td><td>Multi-AZ standby</td><td>Vertical + read replicas</td></tr>
+  <tr><td>S3</td><td>11 nines durability</td><td>Auto</td></tr>
+  <tr><td>Route 53</td><td>Anycast, 100% SLA</td><td>Auto</td></tr>
+</table>
+
+<p><b>DR strategy — Warm Standby:</b> DR region runs a smaller always-on footprint (1× EC2, RDS cross-region read replica, replicated S3). On failure: Route 53 health check fails primary → DNS failover (TTL 60 s) → promote RDS read replica → scale ASG → repoint config. Target: <b>RPO 5 min / RTO 30 min</b>.</p>
+
+<h3>4.6 IoT Architecture (aquaculture-specific)</h3>
+<pre class="ascii">[Pond Sensors]──MQTT──▶[IoT Core]──▶[IoT Rule]──┬─▶ [Timestream]    (hot queries)
+   DO, pH,                                      ├─▶ [Kinesis Firehose]──▶[S3] (data lake)
+   temp, NH₃                                    ├─▶ [Lambda] threshold check
+                                                │         │
+                                                │         ▼
+                                                │   [SNS] → SMS/Email to farm operator
+                                                └─▶ [DynamoDB] live-dashboard-cache</pre>
+
+<p><b>Edge buffering:</b> IoT Greengrass on a Raspberry Pi at each farm caches up to 24 h of readings when connectivity drops.</p>
+
+<p><b>Thresholds</b> (configurable per pond):</p>
+<ul>
+  <li>DO &lt; 4 mg/L → <span class="badge b-amber">WARN</span>, &lt; 3 mg/L → <span class="badge b-red">CRITICAL</span> (auto-trigger aerator via IoT Job)</li>
+  <li>pH &lt; 6.5 or &gt; 8.5 → <span class="badge b-amber">WARN</span></li>
+  <li>Temp Δ &gt; 3°C in 1 h → <span class="badge b-amber">WARN</span> (thermal stress)</li>
+</ul>
+</section>
+
+<!-- =================== 5. DIAGRAM =================== -->
+<section id="diagram">
+<h1>5. Architecture Diagram</h1>
+
+<pre class="ascii">                          ┌──────────────────────┐
+                          │   END USERS          │
+                          │ Admin/Manager/Staff  │
+                          │ Veterinarian/Auditor │
+                          └──────────┬───────────┘
+                                     │ HTTPS
+                                     ▼
+                          ┌──────────────────────┐
+                          │   Amazon Route 53    │
+                          │ DNS + Health Check + │
+                          │   Failover Routing   │
+                          └──────────┬───────────┘
+                                     │
+                  ┌──────────────────┴──────────────────┐
+                  ▼                                     ▼
+        ┌────────────────┐                    ┌────────────────┐
+        │  CloudFront    │                    │  CloudFront    │
+        │ + AWS WAF      │                    │ + AWS WAF      │
+        │ (Primary)      │                    │ (DR)           │
+        └────────┬───────┘                    └────────┬───────┘
+                 │                                     │
+========== PRIMARY REGION (ap-south-1, Mumbai) ====== DR REGION (ap-southeast-1) ==
+                 │                                     │
+                 ▼                                     ▼
+   ╔═══════════════════════════════╗     ╔═══════════════════════════╗
+   ║ VPC  10.0.0.0/16              ║     ║ VPC  10.1.0.0/16          ║
+   ║                               ║     ║   (warm standby)          ║
+   ║  ┌─────────────────────────┐  ║     ║                           ║
+   ║  │ PUBLIC SUBNETS (3 AZs)  │  ║     ║  ┌───────────────────┐    ║
+   ║  │ ALB │ NAT GW │ Bastion  │  ║     ║  │ Minimal footprint │    ║
+   ║  └────────┬────────────────┘  ║     ║  │  1× EC2 + ALB     │    ║
+   ║           │                   ║     ║  │  RDS read replica │    ║
+   ║  ┌────────▼────────────────┐  ║     ║  │  S3 replicated    │    ║
+   ║  │ PRIVATE APP SUBNETS     │  ║     ║  └───────────────────┘    ║
+   ║  │  EC2 ASG (Apache)       │  ║     ╚═══════════════════════════╝
+   ║  │  ECS Fargate Services   │  ║                ▲
+   ║  │  Lambda (event)         │  ║                │
+   ║  └────────┬────────────────┘  ║                │
+   ║           │                   ║                │
+   ║  ┌────────▼────────────────┐  ║                │
+   ║  │ PRIVATE DB SUBNETS      │  ║                │
+   ║  │  RDS MySQL Multi-AZ ────┼──╫────────────────┤ Cross-region
+   ║  │  ElastiCache Redis      │  ║                │ replication
+   ║  │  Amazon Timestream      │  ║                │
+   ║  │  DynamoDB Global ───────┼──╫────────────────┤
+   ║  └─────────────────────────┘  ║                │
+   ║                               ║                │
+   ║  ┌─────────────────────────┐  ║                │
+   ║  │ IoT SUBNET              │  ║                │
+   ║  │  AWS IoT Core           │  ║                │
+   ║  │  Kinesis Streams        │  ║                │
+   ║  └────────────▲────────────┘  ║                │
+   ║               │MQTT/TLS       ║                │
+   ╚═══════════════│═══════════════╝                │
+                   │                                │
+       ┌───────────┴────────────┐                   │
+       │ EDGE: COASTAL FARMS    │                   │
+       │  IoT Greengrass (Pi)   │                   │
+       │  DO/pH/Temp Sensors    │                   │
+       │  Drone Cameras         │                   │
+       └────────────────────────┘                   │
+                                                    │
+                       ┌────────────────────────────┴───┐
+                       │ S3 BUCKETS (Cross-Region Repl) │
+                       │  data-lake / static / backup   │
+                       └────────────────────────────────┘</pre>
+</section>
+
+<!-- =================== 6. LINUX =================== -->
+<section id="linux">
+<h1>6. Linux Administration</h1>
+
+<h3>6.1 User &amp; Group Strategy</h3>
+<table>
+  <tr><th>Group</th><th>Purpose</th><th>Members</th></tr>
+  <tr><td><code>fishnet-admin</code></td><td>Sudo, full server admin</td><td>DevOps engineers</td></tr>
+  <tr><td><code>fishnet-deploy</code></td><td>CI/CD deploy user</td><td>jenkins, codedeploy</td></tr>
+  <tr><td><code>fishnet-app</code></td><td>Application runtime</td><td>apache, nodeapp</td></tr>
+  <tr><td><code>fishnet-audit</code></td><td>Read-only log access</td><td>Compliance officers</td></tr>
+</table>
+
+<pre><code>sudo groupadd fishnet-admin
+sudo useradd -m -s /bin/bash -G fishnet-admin,wheel utkarsh
+sudo useradd -r -s /sbin/nologin -d /opt/fishnet -g fishnet-app fishnet</code></pre>
+
+<h3>6.2 File Permissions</h3>
+<pre><code>sudo mkdir -p /opt/fishnet/{app,logs,config,backups}
+sudo chown -R fishnet:fishnet-app /opt/fishnet
+sudo chmod 750 /opt/fishnet
+sudo chmod 640 /opt/fishnet/config/db.conf
+sudo chattr +a /opt/fishnet/logs/compliance.log   # append-only</code></pre>
+
+<h3>6.3 Package Management</h3>
+<pre><code>sudo dnf update -y
+sudo dnf install -y httpd php php-mysqlnd mariadb105 git docker \
+                    amazon-cloudwatch-agent htop iotop sysstat</code></pre>
+
+<h3>6.4 Process Monitoring</h3>
+<pre><code>htop                                # interactive
+ps aux --sort=-%mem | head -20      # top memory consumers
+ss -tulpn                            # listening ports
+iotop -o                             # I/O hot processes
+sar -u 1 10                          # CPU sample</code></pre>
+
+<h3>6.5 System Logs</h3>
+<table>
+  <tr><th>Log</th><th>Purpose</th></tr>
+  <tr><td><code>/var/log/messages</code></td><td>Kernel + general</td></tr>
+  <tr><td><code>/var/log/secure</code></td><td>Auth + sudo</td></tr>
+  <tr><td><code>/var/log/httpd/access_log</code></td><td>Apache access</td></tr>
+  <tr><td><code>/var/log/audit/audit.log</code></td><td>auditd events</td></tr>
+  <tr><td><code>/opt/fishnet/logs/api.log</code></td><td>Application logs</td></tr>
+</table>
+
+<pre><code>journalctl -u fishnet-api -f
+journalctl -p err -b
+journalctl --since "1h ago"</code></pre>
+
+<h3>6.6 Cron Job Automation</h3>
+<pre><code># /etc/cron.d/fishnet
+0 6 * * *      fishnet  /opt/fishnet/scripts/daily-water-quality-report.sh
+0 */4 * * *    fishnet  /opt/fishnet/scripts/feed-inventory-check.sh
+0 2 * * *      root     /opt/fishnet/scripts/backup-mysql-to-s3.sh
+0 3 * * 0      root     /opt/fishnet/scripts/archive-compliance-logs.sh
+*/15 * * * *   fishnet  /opt/fishnet/scripts/sync-edge-buffer.sh
+30 5 * * *     root     /opt/fishnet/scripts/disk-health-check.sh</code></pre>
+
+<h3>6.7 Hardening Checklist</h3>
+<ul>
+  <li>Disable root SSH login &amp; password auth</li>
+  <li>Change SSH port (22 → 2222), restrict via SG</li>
+  <li>Install &amp; enable <code>fail2ban</code></li>
+  <li>Enable <code>auditd</code> for syscall auditing</li>
+  <li>Chrony for NTP (accurate sensor timestamps)</li>
+  <li>SELinux enforcing / AppArmor on Ubuntu</li>
+  <li>Set <code>umask 027</code> in <code>/etc/profile</code></li>
+</ul>
+</section>
+
+<!-- =================== 7. VM =================== -->
+<section id="vm">
+<h1>7. Cloud VM Deployment</h1>
+
+<h3>7.1 Launching EC2</h3>
+<pre><code>aws ec2 run-instances \
+  --image-id ami-0abcd1234ef567890 \
+  --instance-type t3.medium \
+  --key-name fishnet-prod-key \
+  --subnet-id subnet-0aaa1111 \
+  --security-group-ids sg-0web11111 \
+  --iam-instance-profile Name=FishNetAppRole \
+  --user-data file://userdata-bootstrap.sh</code></pre>
+
+<h3>7.2 Secure SSH</h3>
+<pre><code># /etc/ssh/sshd_config (hardened)
+Port 2222
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries 3
+AllowGroups fishnet-admin</code></pre>
+
+<p>For production, prefer <b>AWS Systems Manager Session Manager</b> — no bastion, no open ports, IAM-controlled, fully audited.</p>
+
+<pre><code>aws ssm start-session --target i-0abc123def456</code></pre>
+
+<h3>7.3 systemctl Service Management</h3>
+<pre><code>sudo systemctl status httpd
+sudo systemctl reload httpd          # zero-downtime config reload
+sudo systemctl enable httpd          # start on boot
+systemctl --failed                   # show failed services</code></pre>
+
+<h3>7.4 SCP &amp; rsync Deployment</h3>
+<pre><code>scp -P 2222 -i ~/.ssh/fishnet-prod ./config.prod.php ec2-user@web-01:/tmp/
+rsync -avz --delete -e "ssh -p 2222" ./dist/ ec2-user@web-01:/opt/fishnet/app/public/</code></pre>
+
+<h3>7.5 Git-based Deployment</h3>
+<pre><code>cd /opt/fishnet/app
+PREV=$(git rev-parse HEAD)
+sudo -u fishnet git pull origin main
+npm ci --omit=dev && npm run build
+sudo systemctl reload httpd
+curl -fsS http://localhost/healthz || git checkout $PREV  # auto-rollback</code></pre>
+</section>
+
+<!-- =================== 8. DB =================== -->
+<section id="db">
+<h1>8. Cloud Databases</h1>
+
+<h3>8.1 Engine Choice</h3>
+<table>
+  <tr><th>Option</th><th>Verdict</th><th>Why</th></tr>
+  <tr><td><b>RDS MySQL 8.0</b></td><td><span class="badge b-green">SELECTED</span></td><td>Wide ecosystem, JSON, RDS feature parity (Proxy, Blue/Green)</td></tr>
+  <tr><td>RDS MariaDB</td><td>Acceptable</td><td>Same SQL; chose MySQL for AWS feature parity</td></tr>
+  <tr><td>Aurora MySQL</td><td>Future</td><td>5× perf but ~2× cost — overkill for pilot</td></tr>
+</table>
+
+<h3>8.2 Entity Model</h3>
+<pre class="ascii">regions  ──&lt; farms  ──&lt; ponds  ──&lt; batches  ──&lt; harvests
+                              │             └─&lt; health_records
+                              │             └─&lt; feed_records
+                              └─&lt; sensors  ──&lt; sensor_readings (→ Timestream)
+users  ──&lt; user_roles  ──&gt; roles ──&lt; role_permissions
+audit_log (append-only)</pre>
+
+<p><b>Sample DDL — operational tables:</b></p>
+<pre><code>CREATE TABLE ponds (
+  pond_id      INT PRIMARY KEY AUTO_INCREMENT,
+  farm_id      INT NOT NULL,
+  code         VARCHAR(20) UNIQUE NOT NULL,
+  area_m2      DECIMAL(8,2),
+  species      VARCHAR(50),
+  status       ENUM('stocked','empty','prep','quarantine') DEFAULT 'empty',
+  FOREIGN KEY (farm_id) REFERENCES farms(farm_id)
+);
+
+CREATE TABLE batches (
+  batch_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+  pond_id      INT NOT NULL,
+  species      VARCHAR(50),
+  fingerling_count INT,
+  stocked_on   DATE,
+  status       ENUM('growing','harvested','lost') DEFAULT 'growing',
+  FOREIGN KEY (pond_id) REFERENCES ponds(pond_id)
+);
+
+CREATE TABLE audit_log (
+  audit_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id      INT, action VARCHAR(100),
+  entity_type  VARCHAR(50), entity_id BIGINT,
+  details      JSON, occurred_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB ROW_FORMAT=COMPRESSED;</code></pre>
+
+<h3>8.3 Key Business Query — Feed Conversion Ratio</h3>
+<pre><code>SELECT b.batch_id,
+       SUM(fr.qty_kg) AS total_feed_kg,
+       h.total_kg AS harvest_kg,
+       ROUND(SUM(fr.qty_kg) / NULLIF(h.total_kg,0), 2) AS fcr
+FROM batches b
+JOIN feed_records fr ON b.batch_id = fr.batch_id
+JOIN harvests h ON b.batch_id = h.batch_id
+GROUP BY b.batch_id, h.total_kg
+ORDER BY fcr ASC;        -- lower FCR = more efficient</code></pre>
+
+<h3>8.4 RDS Provisioning</h3>
+<pre><code>aws rds create-db-instance \
+  --db-instance-identifier fishnet-prod-mysql \
+  --engine mysql --engine-version 8.0.36 \
+  --db-instance-class db.r6g.large \
+  --allocated-storage 200 --max-allocated-storage 1000 \
+  --storage-type gp3 --storage-encrypted \
+  --multi-az --backup-retention-period 7 \
+  --enable-performance-insights \
+  --deletion-protection</code></pre>
+
+<h3>8.5 Backup &amp; Recovery</h3>
+<table>
+  <tr><th>Tier</th><th>Mechanism</th><th>Frequency</th><th>Retention</th></tr>
+  <tr><td>Automated snapshot</td><td>RDS managed</td><td>Daily</td><td>7 d</td></tr>
+  <tr><td>PITR</td><td>Continuous WAL</td><td>Continuous</td><td>7 d</td></tr>
+  <tr><td>Logical export</td><td>mysqldump → S3</td><td>Weekly</td><td>1 y</td></tr>
+  <tr><td>Cross-region copy</td><td>Snapshot copy</td><td>Daily</td><td>30 d</td></tr>
+</table>
+
+<pre><code># PITR restore
+aws rds restore-db-instance-to-point-in-time \
+  --source-db-instance-identifier fishnet-prod-mysql \
+  --target-db-instance-identifier fishnet-recovered \
+  --restore-time 2026-06-14T03:30:00Z</code></pre>
+</section>
+
+<!-- =================== 9. DOCKER =================== -->
+<section id="docker">
+<h1>9. Docker &amp; Containerization</h1>
+
+<h3>9.1 Container Inventory</h3>
+<table>
+  <tr><th>Container</th><th>Image</th><th>Purpose</th></tr>
+  <tr><td>fishnet-web</td><td>Nginx + PHP-FPM</td><td>Web tier serving dashboard</td></tr>
+  <tr><td>fishnet-api</td><td>Node.js 20</td><td>REST API</td></tr>
+  <tr><td>fishnet-feed-svc</td><td>Python FastAPI</td><td>Feed management</td></tr>
+  <tr><td>fishnet-harvest-svc</td><td>Python FastAPI</td><td>Harvest service</td></tr>
+  <tr><td>fishnet-notification-svc</td><td>Node.js</td><td>Email/SMS dispatcher</td></tr>
+</table>
+
+<h3>9.2 Multi-stage Dockerfile (Node API)</h3>
+<pre><code>FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:20-alpine
+WORKDIR /app
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=build --chown=app:app /app/node_modules ./node_modules
+COPY --from=build --chown=app:app /app/dist ./dist
+USER app
+EXPOSE 3000
+HEALTHCHECK --interval=30s CMD wget -q -O- http://localhost:3000/healthz || exit 1
+CMD ["node", "dist/server.js"]</code></pre>
+
+<h3>9.3 docker-compose (local dev)</h3>
+<pre><code>services:
+  web:
+    build: { context: ., dockerfile: docker/web/Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [api]
+  api:
+    build: { context: ., dockerfile: docker/api/Dockerfile }
+    environment:
+      DB_HOST: db
+      REDIS_URL: redis://cache:6379
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: fishnet
+      MYSQL_USER: fishnet
+      MYSQL_PASSWORD: fishnet_dev
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+  cache:
+    image: redis:7-alpine</code></pre>
+
+<h3>9.4 Container Lifecycle</h3>
+<pre><code>docker pull mysql:8.0
+docker build -t fishnet/api:v2.3.1 -f docker/api/Dockerfile .
+docker ps -a
+docker logs -f fishnet-api
+docker exec -it fishnet-api sh
+docker stats
+docker image prune -a</code></pre>
+
+<h3>9.5 Production — ECS Fargate</h3>
+<pre><code>aws ecr get-login-password --region ap-south-1 | \
+  docker login --username AWS --password-stdin 123.dkr.ecr.ap-south-1.amazonaws.com
+
+aws ecs create-service \
+  --cluster fishnet-cluster \
+  --service-name fishnet-feed-svc \
+  --task-definition fishnet-feed-svc \
+  --desired-count 3 \
+  --launch-type FARGATE</code></pre>
+</section>
+
+<!-- =================== 10. NETWORK =================== -->
+<section id="network">
+<h1>10. Cloud Networking</h1>
+
+<h3>10.1 VPC Layout</h3>
+<table>
+  <tr><th>Item</th><th>Primary (Mumbai)</th><th>DR (Singapore)</th></tr>
+  <tr><td>VPC CIDR</td><td>10.0.0.0/16</td><td>10.1.0.0/16</td></tr>
+  <tr><td>AZs used</td><td>3</td><td>2</td></tr>
+</table>
+
+<h3>10.2 Subnet Plan</h3>
+<table>
+  <tr><th>Subnet</th><th>CIDR</th><th>Tier</th><th>Default Route</th></tr>
+  <tr><td>pub-1a/b/c</td><td>10.0.1-3.0/24</td><td>Public</td><td>IGW</td></tr>
+  <tr><td>app-1a/b/c</td><td>10.0.11-13.0/24</td><td>Private (app)</td><td>NAT GW</td></tr>
+  <tr><td>db-1a/b/c</td><td>10.0.21-23.0/24</td><td>Private (data)</td><td>No internet</td></tr>
+  <tr><td>iot-1a/b</td><td>10.0.31-32.0/24</td><td>Private (IoT)</td><td>NAT GW</td></tr>
+</table>
+
+<h3>10.3 Security Groups</h3>
+<table>
+  <tr><th>SG</th><th>Inbound</th><th>Outbound</th></tr>
+  <tr><td>sg-alb</td><td>443, 80 from 0.0.0.0/0</td><td>to sg-web</td></tr>
+  <tr><td>sg-web</td><td>80 from sg-alb, 2222 from sg-bastion</td><td>3306 to sg-rds, 6379 to sg-redis</td></tr>
+  <tr><td>sg-rds</td><td>3306 from sg-web, sg-feed-svc</td><td>none</td></tr>
+  <tr><td>sg-bastion</td><td>22/2222 from corporate VPN only</td><td>2222 to sg-web</td></tr>
+</table>
+
+<h3>10.4 VPC Endpoints (keep traffic off public internet)</h3>
+<ul>
+  <li>S3 (Gateway), DynamoDB (Gateway)</li>
+  <li>KMS, Secrets Manager, SSM (Interface) — Session Manager uses these</li>
+  <li>ECR API + DKR (Interface) — for Fargate image pulls</li>
+  <li>CloudWatch Logs (Interface)</li>
+</ul>
+
+<h3>10.5 DNS &amp; Failover</h3>
+<table>
+  <tr><th>Record</th><th>Type</th><th>Routing</th></tr>
+  <tr><td>app.fishnet.cloud</td><td>A alias</td><td>Failover → ALB Mumbai, fallback Singapore</td></tr>
+  <tr><td>api.fishnet.cloud</td><td>A alias</td><td>Latency-based</td></tr>
+  <tr><td>*.internal.fishnet.cloud</td><td>Private zone</td><td>Inside VPC service discovery</td></tr>
+</table>
+</section>
+
+<!-- =================== 11. MONITORING =================== -->
+<section id="monitor">
+<h1>11. Monitoring &amp; Resource Management</h1>
+
+<h3>11.1 What We Monitor</h3>
+<table>
+  <tr><th>Layer</th><th>Signals</th><th>Tool</th></tr>
+  <tr><td>Infra (EC2/Fargate)</td><td>CPU, mem, disk, network</td><td>CloudWatch</td></tr>
+  <tr><td>Application</td><td>p50/p95/p99 latency, error rate</td><td>CloudWatch + X-Ray</td></tr>
+  <tr><td>RDS</td><td>CPU, connections, replica lag, IOPS</td><td>CloudWatch + Performance Insights</td></tr>
+  <tr><td>IoT</td><td>Message rate, threshold breaches</td><td>IoT Device Defender</td></tr>
+  <tr><td>Business KPIs</td><td>Harvest kg, FCR, mortality</td><td>QuickSight</td></tr>
+  <tr><td>Audit / Security</td><td>API calls, IAM changes</td><td>CloudTrail + Security Hub</td></tr>
+</table>
+
+<h3>11.2 Key Alarms</h3>
+<table>
+  <tr><th>Alarm</th><th>Threshold</th><th>Action</th></tr>
+  <tr><td>EC2 High CPU</td><td>&gt; 80% for 10 min</td><td>SNS + scale-out</td></tr>
+  <tr><td>RDS High CPU</td><td>&gt; 85% for 5 min</td><td>SNS → DBA</td></tr>
+  <tr><td>ALB 5xx Spike</td><td>&gt; 50 in 5 min</td><td>SNS + PagerDuty</td></tr>
+  <tr><td><b>Pond DO Critical</b></td><td>&lt; 3 mg/L</td><td><b>SMS to operator + auto aerator</b></td></tr>
+  <tr><td>Pond pH out of range</td><td>&lt; 6.5 or &gt; 8.5</td><td>SNS → operator + vet</td></tr>
+  <tr><td>Sensor Offline</td><td>No reading &gt; 30 min</td><td>SNS → field team</td></tr>
+  <tr><td>Billing MTD</td><td>&gt; $4,000</td><td>SNS → finance</td></tr>
+</table>
+
+<h3>11.3 Performance Targets</h3>
+<table>
+  <tr><th>Metric</th><th>Target</th></tr>
+  <tr><td>Dashboard p95 load</td><td>&lt; 2 s</td></tr>
+  <tr><td>API p95 latency</td><td>&lt; 500 ms</td></tr>
+  <tr><td>Sensor reading → alert</td><td>&lt; 30 s</td></tr>
+  <tr><td>Availability (monthly)</td><td>99.95%</td></tr>
+</table>
+
+<h3>11.4 Alert Routing Matrix</h3>
+<table>
+  <tr><th>Severity</th><th>Channel</th><th>SLA</th></tr>
+  <tr><td><span class="badge b-red">CRITICAL</span> (pond risk, sec)</td><td>SMS + PagerDuty + Slack</td><td>Ack &lt; 5 min</td></tr>
+  <tr><td><span class="badge b-amber">WARNING</span> (CPU, latency)</td><td>Slack + email</td><td>Ack &lt; 30 min</td></tr>
+  <tr><td><span class="badge b-green">INFO</span> (deploys, scaling)</td><td>Slack only</td><td>None</td></tr>
+</table>
+</section>
+
+<!-- =================== 12. AUTOMATION =================== -->
+<section id="automation">
+<h1>12. Automation &amp; Shell Scripts</h1>
+
+<p>Six production shell scripts ship with this case study under <code>08-automation-scripts/</code>:</p>
+
+<table>
+  <tr><th>Script</th><th>Purpose</th><th>Schedule</th></tr>
+  <tr><td><code>server-bootstrap.sh</code></td><td>EC2 user-data — full first-boot config</td><td>Once (on launch)</td></tr>
+  <tr><td><code>deploy-web.sh</code></td><td>Git pull → build → health check → auto-rollback</td><td>On demand / CI</td></tr>
+  <tr><td><code>backup-mysql-to-s3.sh</code></td><td>Encrypted MySQL dump → S3 with verification</td><td>Daily 02:00</td></tr>
+  <tr><td><code>daily-water-quality-report.sh</code></td><td>Timestream query → CSV → S3 → SNS digest</td><td>Daily 06:00</td></tr>
+  <tr><td><code>feed-inventory-check.sh</code></td><td>RDS query → alert if &lt; 7 days stock</td><td>Every 4 h</td></tr>
+  <tr><td><code>disk-health-check.sh</code></td><td>Disk + inode usage → SNS at &gt; 80%</td><td>Daily 05:30</td></tr>
+</table>
+
+<h3>12.1 Backup Script (excerpt)</h3>
+<pre><code>SECRET=$(aws secretsmanager get-secret-value \
+  --secret-id fishnet/mysql/backup --query SecretString --output text)
+DB_PASS=$(echo "$SECRET" | jq -r .password)
+
+mysqldump -h "$HOST" -u "$USER" -p"$DB_PASS" \
+  --single-transaction --quick --routines --triggers --events \
+  "$DB" | gzip -9 | aws s3 cp - "$S3_URI" \
+    --sse aws:kms --sse-kms-key-id alias/fishnet-s3-cmk \
+    --storage-class STANDARD_IA
+
+# Verify upload existed; alert on failure
+aws s3api head-object --bucket "$BUCKET" --key "$S3_KEY" \
+    || aws sns publish --topic-arn "$SNS" --message "Backup FAILED"</code></pre>
+
+<h3>12.2 Deploy Script (auto-rollback excerpt)</h3>
+<pre><code>PREV_SHA=$(git rev-parse HEAD)
+sudo -u fishnet git pull origin "$REF"
+NEW_SHA=$(git rev-parse HEAD)
+npm ci --omit=dev && npm run build
+sudo systemctl reload httpd
+
+for i in 1 2 3 4 5 6; do
+    sleep 5
+    if curl -fsS http://localhost/healthz &gt;/dev/null; then
+        echo "Deploy SUCCESS: $PREV_SHA → $NEW_SHA"; exit 0
+    fi
+done
+
+# Failed → rollback
+sudo -u fishnet git checkout "$PREV_SHA"
+sudo systemctl reload httpd
+aws sns publish --topic-arn "$SNS" --message "Rolled back to $PREV_SHA"</code></pre>
+</section>
+
+<!-- =================== 13. PRODUCT =================== -->
+<section id="product">
+<h1>13. Product Building &amp; Capabilities</h1>
+
+<h3>13.1 Centralized Operational Dashboard</h3>
+<p>Real-time KPI tiles, color-coded water-quality map (Leaflet + GeoJSON from DynamoDB cache), 7/30/90-day trends. React + Recharts on CloudFront/S3; AppSync subscriptions for live tiles.</p>
+
+<h3>13.2 Role-Based Access Control</h3>
+<table>
+  <tr><th>Permission</th><th>Admin</th><th>Reg Mgr</th><th>Operator</th><th>Vet</th><th>Compliance</th></tr>
+  <tr><td>View any region</td><td>✅</td><td>own only</td><td>own farm</td><td>assigned</td><td>✅</td></tr>
+  <tr><td>Manage users</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td>Create batch</td><td>✅</td><td>✅</td><td>✅</td><td>—</td><td>—</td></tr>
+  <tr><td>Log feed</td><td>✅</td><td>✅</td><td>✅</td><td>—</td><td>—</td></tr>
+  <tr><td>Health / treatment</td><td>✅</td><td>✅</td><td>—</td><td>✅</td><td>—</td></tr>
+  <tr><td>Approve harvest</td><td>✅</td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td>View audit logs</td><td>✅</td><td>—</td><td>—</td><td>—</td><td>✅</td></tr>
+</table>
+<p>Cognito user pool + groups → JWT carries groups &amp; <code>region_id</code> custom claim → API Gateway Lambda authorizer enforces ABAC. MFA mandatory for <code>admin</code> and <code>regional_mgr</code>.</p>
+
+<h3>13.3 Reporting &amp; Analytics</h3>
+<ul>
+  <li><b>Operational (daily):</b> water quality, mortality, feed vs plan</li>
+  <li><b>Tactical (weekly):</b> FCR trends, cost/kg, sensor uptime</li>
+  <li><b>Strategic (quarterly):</b> region-vs-region, revenue forecast vs actual</li>
+</ul>
+<p>Stack: Athena (S3 Parquet, partitioned) + Glue ETL + QuickSight SPICE.</p>
+
+<h3>13.4 Workflow Management</h3>
+<p>Approval chains (harvest, treatment, feed purchase) modelled in DB tables (<code>workflows</code>, <code>workflow_instances</code>, <code>workflow_approvals</code>). EventBridge SLA timer escalates pending steps &gt; 24 h. Future complex flows migrate to AWS Step Functions.</p>
+
+<h3>13.5 Monitoring &amp; Alerting Dashboards</h3>
+<ul>
+  <li><b>Ops Hub</b> (CloudWatch + custom widgets): live infra + IoT health</li>
+  <li><b>Manager Hub</b> (QuickSight): business KPIs + drill-down</li>
+  <li><b>Compliance Hub</b>: read-only audit log explorer</li>
+</ul>
+
+<h3>13.6 Database-backed Operational Records</h3>
+<p>RDS = source of truth. Every write goes through API → <code>audit_log</code> append. Nightly export to S3 Glacier Deep Archive (7-year retention). FK constraints + Zod/Pydantic schema validation + idempotency keys on POST.</p>
+
+<h3>13.7 Executive Reporting Portal</h3>
+<p>Single-page <code>exec.fishnet.cloud</code> with 6 hero metrics, region-vs-region, weekly auto-emailed PDF via Lambda + headless Chrome. Separate Cognito pool, MFA mandatory, WAF restricts to corporate IPs.</p>
+
+<h3>13.8 Scalability &amp; Expansion</h3>
+<ul>
+  <li><b>Geographic:</b> Terraform <code>fishnet-region</code> module provisions full stack in any region (~3 days end-to-end).</li>
+  <li><b>Operational:</b> IoT Core scales to millions of devices; Fargate auto-scales; RDS read replicas add without downtime.</li>
+  <li><b>Data:</b> Timestream tiered storage; S3 lifecycle to Glacier; Athena scans only requested partitions.</li>
+</ul>
+</section>
+
+<!-- =================== 14. PRICING =================== -->
+<section id="pricing">
+<h1>14. Pricing Strategy &amp; TCO</h1>
+
+<h3>14.1 Pilot Estimate (Monthly, Primary Region)</h3>
+<table>
+  <tr><th>Category</th><th>Spec</th><th>Monthly</th></tr>
+  <tr><td>EC2 (web, t3.medium RI + on-demand)</td><td>2 baseline + 1 burst</td><td>$70</td></tr>
+  <tr><td>ECS Fargate (4 services)</td><td>0.5 vCPU / 1 GB × 24/7</td><td>$115</td></tr>
+  <tr><td>Lambda</td><td>5 M invocations</td><td>$25</td></tr>
+  <tr><td>EBS gp3</td><td>100 GB × 3</td><td>$24</td></tr>
+  <tr><td>S3 (Standard + IA + Glacier)</td><td>1.2 TB tiered</td><td>$13</td></tr>
+  <tr><td>EFS</td><td>50 GB</td><td>$15</td></tr>
+  <tr><td>RDS MySQL Multi-AZ (RI)</td><td>db.r6g.large + 200 GB</td><td>$340</td></tr>
+  <tr><td>RDS read replica</td><td>db.r6g.large</td><td>$155</td></tr>
+  <tr><td>ElastiCache Redis</td><td>2 × cache.t4g.small</td><td>$25</td></tr>
+  <tr><td>DynamoDB</td><td>on-demand</td><td>$15</td></tr>
+  <tr><td>Amazon Timestream</td><td>~13 M writes/mo</td><td>$60</td></tr>
+  <tr><td>NAT Gateway (3 AZs)</td><td>+ data transfer</td><td>$130</td></tr>
+  <tr><td>ALB</td><td>1 ALB + LCUs</td><td>$25</td></tr>
+  <tr><td>Data transfer out</td><td>500 GB</td><td>$45</td></tr>
+  <tr><td>Route 53 + VPC endpoints</td><td></td><td>$55</td></tr>
+  <tr><td>IoT Core + Firehose</td><td>2 M msgs, 30 GB</td><td>$30</td></tr>
+  <tr><td>CloudWatch + GuardDuty + Config</td><td></td><td>$100</td></tr>
+  <tr><td>KMS + Secrets Manager + WAF</td><td></td><td>$38</td></tr>
+  <tr><td>AWS Backup + Athena</td><td></td><td>$16</td></tr>
+  <tr><td>QuickSight (10 readers + 3 authors)</td><td></td><td>$90</td></tr>
+  <tr><th colspan="2">Primary Region Total</th><th>≈ $1,386 / mo</th></tr>
+  <tr><th colspan="2">DR Region (warm standby, ~35%)</th><th>≈ $475 / mo</th></tr>
+  <tr><th colspan="2">Second active region</th><th>≈ $1,250 / mo</th></tr>
+  <tr><th colspan="2"><b>PILOT TOTAL (Primary + DR + 1 secondary)</b></th><th><b>≈ $3,100 / mo</b></th></tr>
+</table>
+
+<h3>14.2 DR Strategy Comparison</h3>
+<table>
+  <tr><th>Strategy</th><th>RPO</th><th>RTO</th><th>Cost ×</th><th>When</th></tr>
+  <tr><td>Backup &amp; Restore</td><td>hours</td><td>hours</td><td>1.05×</td><td>dev/test</td></tr>
+  <tr><td>Pilot Light</td><td>15 min</td><td>1–4 h</td><td>1.15×</td><td>small core in DR</td></tr>
+  <tr><td><b>Warm Standby ⭐</b></td><td>5 min</td><td>30 min</td><td>1.35×</td><td><b>Selected</b></td></tr>
+  <tr><td>Multi-Site Active/Active</td><td>&lt; 1 min</td><td>&lt; 1 min</td><td>2.0×</td><td>future</td></tr>
+</table>
+
+<h3>14.3 Cost Optimization Levers</h3>
+<table>
+  <tr><th>Lever</th><th>Saving</th><th>Effort</th></tr>
+  <tr><td>Graviton (ARM) instances</td><td>~20%</td><td>low</td></tr>
+  <tr><td>Reserved Instances (baseline EC2 + RDS)</td><td>~30%</td><td>low</td></tr>
+  <tr><td>Savings Plans (Fargate + Lambda)</td><td>~17%</td><td>low</td></tr>
+  <tr><td>NAT GW → S3/DynamoDB VPC endpoints</td><td>~40% of NAT</td><td>medium</td></tr>
+  <tr><td>S3 Intelligent-Tiering</td><td>~25% on S3</td><td>low</td></tr>
+  <tr><td>CloudFront for API egress</td><td>~30% on transfer</td><td>medium</td></tr>
+  <tr><td>Stop dev/staging weekends</td><td>~28% of non-prod</td><td>low</td></tr>
+</table>
+
+<h3>14.4 TCO vs On-prem (3 years)</h3>
+<table>
+  <tr><th>Item</th><th>On-prem</th><th>AWS optimized</th></tr>
+  <tr><td>Servers + power + cooling</td><td>$90k</td><td>included</td></tr>
+  <tr><td>DB licenses + DBA</td><td>$24k</td><td>$0 (managed)</td></tr>
+  <tr><td>Backup + offsite</td><td>$18k</td><td>$5k</td></tr>
+  <tr><td>Network + security gear</td><td>$25k</td><td>included</td></tr>
+  <tr><td>DR site lease</td><td>$36k</td><td>$17k</td></tr>
+  <tr><td>Engineering time (1 vs 0.3 FTE)</td><td>$60k</td><td>$18k</td></tr>
+  <tr><th>Total</th><th>$253k</th><th><b>$118k</b></th></tr>
+</table>
+<p style="text-align:center; margin-top:14px; font-size:14pt; color:var(--brand);"><b>≈ 53% TCO reduction</b> while gaining HA, DR, global scale, and managed services.</p>
+</section>
+
+<!-- =================== 15. ROADMAP =================== -->
+<section id="roadmap">
+<h1>15. 12-Week Implementation Roadmap</h1>
+
+<table>
+  <tr><th>Week</th><th>Phase</th><th>Deliverables</th></tr>
+  <tr><td>0</td><td>Pre-flight</td><td>AWS Org, accounts, SSO, domain, ACM, Terraform state</td></tr>
+  <tr><td>1–2</td><td>Foundation</td><td>VPC, subnets, IAM roles, KMS, CloudTrail, Config, GuardDuty</td></tr>
+  <tr><td>3–4</td><td>Core infra</td><td>RDS Multi-AZ, EC2 ASG, ALB, ECS cluster, S3 buckets, CloudFront, WAF</td></tr>
+  <tr><td>5–6</td><td>App + DB</td><td>Web deploy, ECS services, Cognito, seed data, spreadsheet ETL</td></tr>
+  <tr><td>7–8</td><td>IoT + Analytics</td><td>IoT Core, Greengrass, Timestream, QuickSight dashboards</td></tr>
+  <tr><td>9</td><td>Security hardening</td><td>Pen test, WAF audit, secret rotation, MFA enforce, AMI re-bake</td></tr>
+  <tr><td>10</td><td>Monitoring</td><td>Dashboards, alarms, SNS routing, on-call runbooks</td></tr>
+  <tr><td>11</td><td>DR drill</td><td>Singapore region, game-day failover, measure real RTO/RPO</td></tr>
+  <tr><td>12</td><td>Cutover + UAT</td><td>Training, pilot region go-live, 2-week parallel run</td></tr>
+</table>
+
+<h3>15.1 Risk Register (top 5)</h3>
+<table>
+  <tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr>
+  <tr><td>Coastal connectivity drops</td><td>High</td><td>Med</td><td>Greengrass 24 h buffer</td></tr>
+  <tr><td>Sensor calibration drift</td><td>Med</td><td>High</td><td>Monthly SOP + auto-detect drift</td></tr>
+  <tr><td>Cost overrun on data egress</td><td>Med</td><td>Med</td><td>CloudFront cache + budget alerts</td></tr>
+  <tr><td>Compliance audit gap</td><td>Low</td><td>High</td><td>Immutable audit_log + Glacier 7y</td></tr>
+  <tr><td>Key-person dependency</td><td>Med</td><td>Med</td><td>Runbooks + IaC + pair on-call</td></tr>
+</table>
+</section>
+
+<!-- =================== 16. CONCLUSION =================== -->
+<section id="conclusion">
+<h1>16. Conclusion</h1>
+
+<p>FishNet's challenges — disconnected systems, manual workflows, life-critical water quality, multi-region growth — map cleanly onto a modern AWS architecture built around four layers: <b>IoT-first ingestion, managed operational core, S3-backed analytics, and warm-standby DR</b>.</p>
+
+<p>The proposed design meets every requirement from the brief:</p>
+<ul>
+  <li><b>Scalability</b> via Auto Scaling, Fargate, and Timestream tiered storage</li>
+  <li><b>High Availability</b> through Multi-AZ for every stateful tier</li>
+  <li><b>Centralized Visibility</b> with QuickSight, CloudWatch dashboards, and AppSync live tiles</li>
+  <li><b>Operational Efficiency</b> with workflow approval chains and automation scripts</li>
+  <li><b>Disaster Recovery</b> at 5-min RPO / 30-min RTO via warm standby</li>
+  <li><b>Secure Access</b> via Cognito RBAC, MFA, KMS, WAF, and GuardDuty</li>
+</ul>
+
+<p>At a pilot cost of ~<b>$3.1k/month</b> for 3 regions, scaling to ~<b>$14k/month</b> at enterprise global footprint, the platform delivers a <b>53% TCO reduction</b> versus comparable on-premises infrastructure over a 3-year horizon, while unlocking real-time aquaculture intelligence that on-prem simply can't match.</p>
+
+<p style="margin-top: 40px; text-align: center; color: var(--muted); font-size: 9pt;">
+— End of Report —<br>
+FishNet Aquaculture Management Cloud · AWS Case Study · Semester 4 Session 2
+</p>
+</section>
+
+</div>
+</body>
+</html>
